@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaludConecta — Sistema de Gestión Interna</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="grey lighten-5">
+
+    <nav class="blue darken-3" role="navigation">
+        <div class="nav-wrapper container">
+            <a href="#" class="brand-logo">
+                <i class="material-icons left">local_hospital</i>SaludConecta
+            </a>
+            <span class="right hide-on-small-only nav-iso-badge">
+                ISO/IEC 27001 &nbsp;·&nbsp; ISO/IEC 20000
+            </span>
+        </div>
+    </nav>
+
+    <main class="container section-main">
+
+        <div class="row">
+            <div class="col s12">
+                <h5 class="section-title">Sistema de Gestión Interna</h5>
+                <p class="grey-text">
+                    Herramientas internas para la Clínica Digital SaludConecta.
+                    Desarrollado por <strong>Raúl Ibarra</strong> · Docente: Boris González.
+                </p>
+            </div>
+        </div>
+
+        <div class="card z-depth-1" style="border-radius: 6px;">
+            <div class="card-content" style="padding: 0 16px;">
+                <ul class="tabs tabs-fixed-width" id="main-tabs">
+                    <li class="tab col s6">
+                        <a href="#simulador" class="active">
+                            <i class="material-icons left">trending_up</i>
+                            Simulador Financiero
+                        </a>
+                    </li>
+                    <li class="tab col s6">
+                        <a href="#tareas">
+                            <i class="material-icons left">assignment</i>
+                            Gestión de Tareas QA
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="simulador">
+
+            <div class="card z-depth-1">
+                <div class="card-content">
+                    <span class="card-title blue-text text-darken-3">
+                        <i class="material-icons left">calculate</i>
+                        Simulador de Préstamo — Interés Compuesto
+                    </span>
+                    <p class="formula-hint grey-text text-darken-1">
+                        Fórmula aplicada:
+                        <strong>A = P (1 + r/n)<sup>nt</sup></strong>
+                        &nbsp;|&nbsp; P: Capital &nbsp;·&nbsp; r: Tasa anual &nbsp;·&nbsp;
+                        n: Períodos/año &nbsp;·&nbsp; t: Años
+                    </p>
+
+                    <div class="row fields-row">
+                        <div class="input-field col s12 m6 l3">
+                            <i class="material-icons prefix blue-text text-darken-3">attach_money</i>
+                            <input id="capital" type="number" min="1" step="any" class="validate">
+                            <label for="capital">Capital Inicial (P)</label>
+                        </div>
+                        <div class="input-field col s12 m6 l3">
+                            <i class="material-icons prefix blue-text text-darken-3">percent</i>
+                            <input id="tasa" type="number" min="0.01" max="100" step="any" class="validate">
+                            <label for="tasa">Tasa de Interés Anual (%)</label>
+                        </div>
+                        <div class="input-field col s12 m6 l3">
+                            <i class="material-icons prefix blue-text text-darken-3">event_repeat</i>
+                            <select id="periodos">
+                                <option value="1">Anual (n = 1)</option>
+                                <option value="2">Semestral (n = 2)</option>
+                                <option value="4">Trimestral (n = 4)</option>
+                                <option value="12" selected>Mensual (n = 12)</option>
+                                <option value="365">Diario (n = 365)</option>
+                            </select>
+                            <label>Capitalización</label>
+                        </div>
+                        <div class="input-field col s12 m6 l3">
+                            <i class="material-icons prefix blue-text text-darken-3">schedule</i>
+                            <input id="tiempo" type="number" min="1" max="30" step="1" class="validate">
+                            <label for="tiempo">Tiempo (años, máx. 30)</label>
+                        </div>
+                    </div>
+
+                    <div id="sim-error" class="error-msg" style="display:none;">
+                        <i class="material-icons tiny">error_outline</i>
+                        <span id="sim-error-msg"></span>
+                    </div>
+
+                    <div class="center-align btn-row">
+                        <button class="btn blue darken-3 waves-effect waves-light" onclick="LoanSimulator.calculate()">
+                            <i class="material-icons left">play_arrow</i>Calcular
+                        </button>
+                        <button class="btn grey lighten-1 black-text waves-effect waves-light" onclick="LoanSimulator.reset()">
+                            <i class="material-icons left">refresh</i>Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sim-results" style="display:none;">
+
+                <div class="row summary-row">
+                    <div class="col s12 m4">
+                        <div class="card summary-card card-capital white-text">
+                            <div class="card-content center-align">
+                                <i class="material-icons large">account_balance_wallet</i>
+                                <p class="summary-label">Capital Original</p>
+                                <p class="summary-value" id="res-capital">$0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m4">
+                        <div class="card summary-card card-interes white-text">
+                            <div class="card-content center-align">
+                                <i class="material-icons large">trending_up</i>
+                                <p class="summary-label">Interés Total Acumulado</p>
+                                <p class="summary-value" id="res-interes">$0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m4">
+                        <div class="card summary-card card-total white-text">
+                            <div class="card-content center-align">
+                                <i class="material-icons large">payments</i>
+                                <p class="summary-label">Monto Total Final (A)</p>
+                                <p class="summary-value" id="res-total">$0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card z-depth-1">
+                    <div class="card-content">
+                        <span class="card-title blue-text text-darken-3">
+                            <i class="material-icons left">bar_chart</i>
+                            Gráfico Dual: Capital vs. Interés Acumulado por Año
+                        </span>
+                        <p class="grey-text text-darken-1 chart-legend-hint">
+                            Las barras muestran la proporción de capital e interés.
+                            La línea verde representa la evolución del monto total (A).
+                        </p>
+                        <div class="chart-wrapper">
+                            <canvas id="loanChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card z-depth-1">
+                    <div class="card-content">
+                        <span class="card-title blue-text text-darken-3">
+                            <i class="material-icons left">table_chart</i>
+                            Tabla de Evolución Año a Año
+                        </span>
+                        <div class="table-scroll-wrapper">
+                            <table class="striped highlight responsive-table">
+                                <thead>
+                                    <tr>
+                                        <th>Año</th>
+                                        <th>Capital (P)</th>
+                                        <th>Monto Total (A)</th>
+                                        <th>Interés Acumulado</th>
+                                        <th>Interés del Período</th>
+                                        <th>Rendimiento %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loan-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div id="tareas">
+
+            <div class="card z-depth-1">
+                <div class="card-content">
+                    <span class="card-title blue-text text-darken-3">
+                        <i class="material-icons left">add_task</i>
+                        Nueva Tarea QA
+                    </span>
+
+                    <div class="row valign-wrapper task-form-row">
+                        <div class="input-field col s12 m5">
+                            <i class="material-icons prefix blue-text text-darken-3">edit</i>
+                            <input id="task-input" type="text" maxlength="200"
+                                   aria-label="Descripción de la tarea">
+                            <label for="task-input">Descripción de la tarea</label>
+                        </div>
+                        <div class="input-field col s12 m3">
+                            <select id="task-priority" aria-label="Prioridad">
+                                <option value="alta">🔴 Alta</option>
+                                <option value="media" selected>🟡 Media</option>
+                                <option value="baja">🟢 Baja</option>
+                            </select>
+                            <label>Prioridad</label>
+                        </div>
+                        <div class="input-field col s12 m3">
+                            <select id="task-category" aria-label="Categoría">
+                                <option value="seguridad">Seguridad</option>
+                                <option value="pruebas">Pruebas</option>
+                                <option value="auditoria">Auditoría</option>
+                                <option value="incidente">Incidente</option>
+                                <option value="mejora">Mejora</option>
+                            </select>
+                            <label>Categoría</label>
+                        </div>
+                        <div class="col s12 m1 center-align add-btn-col">
+                            <button class="btn-floating btn-large blue darken-3 waves-effect waves-light"
+                                    onclick="TaskManager.add()" title="Agregar tarea (Enter)">
+                                <i class="material-icons">add</i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="task-error" class="error-msg" style="display:none;">
+                        <i class="material-icons tiny">error_outline</i>
+                        <span id="task-error-msg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row valign-wrapper filter-bar">
+                <div class="col s12 m8">
+                    <div class="card-panel white filter-panel">
+                        <span class="grey-text text-darken-1">Filtrar: </span>
+                        <a class="chip waves-effect filter-chip active-filter"
+                           data-filter="all" onclick="TaskManager.setFilter('all')">Todas</a>
+                        <a class="chip waves-effect filter-chip"
+                           data-filter="pending" onclick="TaskManager.setFilter('pending')">Pendientes</a>
+                        <a class="chip waves-effect filter-chip"
+                           data-filter="completed" onclick="TaskManager.setFilter('completed')">Completadas</a>
+                    </div>
+                </div>
+                <div class="col s12 m4">
+                    <div class="card-panel white stats-panel center-align">
+                        <span id="task-stats" class="grey-text text-darken-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="task-list"></div>
+
+            <div id="task-empty" class="center-align grey-text empty-state" style="display:none;">
+                <i class="material-icons large">assignment_turned_in</i>
+                <p>No hay tareas en esta categoría.</p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="page-footer blue darken-4">
+        <div class="container">
+            <div class="row" style="margin-bottom: 0;">
+                <div class="col s12 center-align">
+                    <p class="white-text" style="font-size: 0.82rem; opacity: 0.8; margin: 12px 0;">
+                        SaludConecta — Sistema Interno v1.0 &nbsp;|&nbsp;
+                        Desarrollado por Raúl Ibarra &nbsp;|&nbsp;
+                        Cumple ISO/IEC 27001 &amp; ISO/IEC 20000
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
